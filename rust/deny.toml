@@ -1,0 +1,43 @@
+# The Rust baseline dependency policy for cargo-deny. Copy this file to the
+# root of a Rust workspace and run `cargo deny --locked check` in CI.
+# It enforces the dependency-policy rule in rules/.
+
+[graph]
+all-features = true
+
+# A crate with a known vulnerability, or one that has been yanked, fails the
+# build. A notice that a crate is unmaintained is reported for every crate,
+# direct or not.
+[advisories]
+version = 2
+yanked = "deny"
+unmaintained = "all"
+
+# Only licences that allow use in closed-source products without passing the
+# licence on. Add one here, with its reason, only after reading it.
+[licenses]
+version = 2
+allow = [
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
+confidence-threshold = 0.9
+
+# A wildcard version can resolve to any release, so it is refused. Two
+# versions of one crate are reported, not refused, because the fix usually
+# waits on an upstream release.
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+# Crates come from crates.io only. A git dependency or another registry is
+# refused until the workspace lists it here with its reason.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
