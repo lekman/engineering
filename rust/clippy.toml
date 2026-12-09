@@ -1,0 +1,72 @@
+# The Rust baseline for library crates. Copy this file to the root of a
+# Rust workspace. Each entry enforces a rule in rules/, named in its reason.
+#
+# A library crate never reads the clock, randomness, the environment or
+# files, never opens a connection and never runs a program. The caller passes
+# these in, so the crate gives the same answer for the same input and its
+# tests need no setup. `allow-invalid` keeps an entry for a crate that is not
+# a dependency yet, so the ban holds from the day a crate adds it.
+
+disallowed-methods = [
+  # pure-clock
+  { path = "std::time::SystemTime::now", reason = "pure-clock: take `now` as an argument" },
+  { path = "std::time::SystemTime::elapsed", reason = "pure-clock: take `now` as an argument" },
+  { path = "std::time::Instant::now", reason = "pure-clock: take `now` as an argument" },
+  { path = "std::time::Instant::elapsed", reason = "pure-clock: take `now` as an argument" },
+  { path = "chrono::Utc::now", reason = "pure-clock: take `now` as an argument", allow-invalid = true },
+  { path = "chrono::Local::now", reason = "pure-clock: take `now` as an argument", allow-invalid = true },
+
+  # pure-randomness
+  { path = "std::hash::RandomState::new", reason = "pure-randomness: use a BTreeMap or a BTreeSet" },
+  { path = "std::collections::HashMap::new", reason = "pure-randomness: a HashMap seeds itself from randomness; use a BTreeMap" },
+  { path = "std::collections::HashMap::with_capacity", reason = "pure-randomness: a HashMap seeds itself from randomness; use a BTreeMap" },
+  { path = "std::collections::HashSet::new", reason = "pure-randomness: a HashSet seeds itself from randomness; use a BTreeSet" },
+  { path = "std::collections::HashSet::with_capacity", reason = "pure-randomness: a HashSet seeds itself from randomness; use a BTreeSet" },
+  { path = "getrandom::fill", reason = "pure-randomness: take the random source as an argument", allow-invalid = true },
+  { path = "getrandom::getrandom", reason = "pure-randomness: take the random source as an argument", allow-invalid = true },
+  { path = "getrandom::u32", reason = "pure-randomness: take the random source as an argument", allow-invalid = true },
+  { path = "getrandom::u64", reason = "pure-randomness: take the random source as an argument", allow-invalid = true },
+  { path = "rand::random", reason = "pure-randomness: take the random source as an argument", allow-invalid = true },
+  { path = "rand::thread_rng", reason = "pure-randomness: take the random source as an argument", allow-invalid = true },
+  { path = "rand::rng", reason = "pure-randomness: take the random source as an argument", allow-invalid = true },
+  { path = "uuid::Uuid::new_v4", reason = "pure-randomness: take the random source or the id as an argument", allow-invalid = true },
+
+  # pure-environment
+  { path = "std::env::var", reason = "pure-environment: take the setting as an argument" },
+  { path = "std::env::var_os", reason = "pure-environment: take the setting as an argument" },
+  { path = "std::env::vars", reason = "pure-environment: take the settings as an argument" },
+  { path = "std::env::vars_os", reason = "pure-environment: take the settings as an argument" },
+  { path = "std::fs::read", reason = "pure-environment: take the contents as an argument" },
+  { path = "std::fs::read_to_string", reason = "pure-environment: take the contents as an argument" },
+  { path = "std::fs::write", reason = "pure-environment: return the contents; the caller writes them" },
+  { path = "std::fs::File::open", reason = "pure-environment: take the contents or a reader as an argument" },
+  { path = "std::fs::File::create", reason = "pure-environment: return the contents or take a writer as an argument" },
+]
+
+disallowed-types = [
+  # pure-network
+  { path = "std::net::TcpStream", reason = "pure-network: take the client as an argument" },
+  { path = "std::net::TcpListener", reason = "pure-network: the service opens connections, not a library crate" },
+  { path = "std::net::UdpSocket", reason = "pure-network: take the client as an argument" },
+  { path = "tokio::net::TcpStream", reason = "pure-network: take the client as an argument", allow-invalid = true },
+  { path = "tokio::net::TcpListener", reason = "pure-network: the service opens connections, not a library crate", allow-invalid = true },
+  { path = "reqwest::Client", reason = "pure-network: take the client as an argument", allow-invalid = true },
+  { path = "reqwest::blocking::Client", reason = "pure-network: take the client as an argument", allow-invalid = true },
+
+  # pure-process
+  { path = "std::process::Command", reason = "pure-process: the service runs programs, not a library crate" },
+  { path = "tokio::process::Command", reason = "pure-process: the service runs programs, not a library crate", allow-invalid = true },
+
+  # pure-randomness
+  { path = "rand::rngs::OsRng", reason = "pure-randomness: take the random source as an argument", allow-invalid = true },
+  { path = "rand::rngs::ThreadRng", reason = "pure-randomness: take the random source as an argument", allow-invalid = true },
+]
+
+# function-length: the same limit as TypeScript's function-length rule.
+too-many-lines-threshold = 80
+
+# no-panics-in-library: tests may unwrap, expect and panic, because a failed
+# test is the report.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
