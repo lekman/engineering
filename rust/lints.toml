@@ -1,0 +1,24 @@
+# The Rust baseline lint levels. Copy both tables into the root Cargo.toml of
+# a workspace, and give each crate `[lints] workspace = true`. Each entry
+# enforces a rule in rules/.
+
+[workspace.lints.rust]
+# documented-public-api
+missing_docs = "deny"
+# no-unsafe. A crate with an exception copies these tables into its own
+# Cargo.toml with `unsafe_code = "deny"`, and allows it on the one item.
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# lint-clean
+all = { level = "deny", priority = -1 }
+# no-panics-in-library
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+# function-length
+too_many_lines = "deny"
+# no-unsafe
+undocumented_unsafe_blocks = "deny"

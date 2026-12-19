@@ -1,0 +1,9 @@
+{
+  "name": "@lekman/engineering",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "guides": "bun scripts/rules.ts",
+    "check": "bun scripts/rules.ts --check && bun test"
+  }
+}
